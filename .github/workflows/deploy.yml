@@ -21,10 +21,10 @@ jobs:
       - name: prepare site
         run: |
           mkdir -p public
-          if [ -s index.html ]; then
-            cp index.html public/index.html
+          if curl -fsSL "https://aka.doubaocdn.com/s/uy7sQbf482" -o public/index.html && [ -s public/index.html ]; then
+            echo "fetched latest build"
           else
-            curl -fsSL "https://aka.doubaocdn.com/s/KkxKFHOZBF" -o public/index.html
+            cp index.html public/index.html
           fi
           touch public/.nojekyll
           ls -l public
