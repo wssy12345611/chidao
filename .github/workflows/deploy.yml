@@ -1,4 +1,4 @@
-name: deploy
+name: sync
 
 on:
   workflow_dispatch:
@@ -6,32 +6,24 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: sync
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  sync:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
       - name: Fetch game file
         run: |
-          mkdir -p site
-          curl -sSL "https://aka.doubaocdn.com/s/KkxKFHOZBF" -o site/index.html
-          ls -l site/index.html
-          head -c 200 site/index.html
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          curl -sSL "https://aka.doubaocdn.com/s/KkxKFHOZBF" -o index.html
+          ls -l index.html
+      - name: Commit if changed
+        run: |
+          git config user.name "chidao-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "sync: update game"; git push; fi
